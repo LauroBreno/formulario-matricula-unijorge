@@ -8,9 +8,9 @@ app.use(express.json());
 
 // Simulação de banco de dados conforme o TD
 const cursos = [
-  { id: 1, nome: "Vue.js para Iniciantes" },
-  { id: 2, nome: "Node.js com TypeScript" },
-  { id: 3, nome: "UX/UI Design Moderno" }
+  { id: 1, nome: "Engenharia Química" },
+  { id: 2, nome: "Análise e Desenvolvimento de Sistemas" },
+  { id: 3, nome: "Engenharia de Software" }
 ];
 
 // Rota GET /cursos - Retorna a lista de cursos
