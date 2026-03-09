@@ -17,7 +17,7 @@
       </div>
 
       <div class="campo">
-        <select v-model="aluno.curso_id" id="curso" required>
+        <select v-model="aluno.cursoId" id="curso" required>
           <option value="" disabled selected hidden></option>
           <option v-for="curso in cursos" :key="curso.id" :value="curso.id">
             {{ curso.nome }}
@@ -26,17 +26,27 @@
         <label for="curso">Selecione o Curso</label>
         </div>
 
-      <button type="submit" :disabled="carregando">
-        {{ carregando ? 'Enviando...' : 'Confirmar Matrícula' }}
+      <button type="submit" :disabled="!formularioValido" :class="{ 'botao-desativado': !formularioValido }">
+        Confirmar Matrícula
       </button>
     </form>
 
-    <p v-if="mensagem" :class="{ 'erro': erro, 'sucesso': !erro }">{{ mensagem }}</p>
+  <transition name="fade">
+    <div v-if="mensagem && erro" class="alerta-erro">
+      {{ mensagem }}
+  </div>
+  </transition>
+
+  <transition name="fade">
+    <div v-if="mensagem && !erro" class="alerta-sucesso">
+      {{ mensagem }}
+    </div>
+  </transition>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 
 const aluno = ref({ nome: '', email: '', cursoId: '' });
@@ -44,6 +54,13 @@ const cursos = ref([]);
 const mensagem = ref('');
 const erro = ref(false);
 const carregando = ref(false);
+
+const formularioValido = computed(() => {
+  const nomeOk = aluno.value.nome && aluno.value.nome.trim().length >= 3;
+  const emailOk = aluno.value.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(aluno.value.email);
+  const cursoOk = aluno.value.cursoId !== null && aluno.value.cursoId !== '';
+  return nomeOk && emailOk && cursoOk;
+});
 
 // Busca os cursos no Back-end (Porta 3000)
 onMounted(async () => {
@@ -66,9 +83,15 @@ const realizarMatricula = async () => {
     erro.value = false;
     // Limpa o form se der certo
     aluno.value = { nome: '', email: '', cursoId: '' };
+    setTimeout(() => {
+      mensagem.value = '';
+    }, 3000);
   } catch (e) {
     mensagem.value = "Erro ao realizar matrícula. Verifique os dados.";
     erro.value = true;
+    setTimeout(() => {
+      mensagem.value = '';
+    }, 3000);
   } finally {
     carregando.value = false;
   }
@@ -172,7 +195,13 @@ button:hover {
 }
 
 button:disabled {
-  background-color: #ccc;
+  background-color: #ccc !important;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+button.botao-desativado {
+  background-color: #ccc !important;
 }
 
 /* Mensagens de feedback básicas */
@@ -180,6 +209,31 @@ button:disabled {
   margin-top: 20px;
   text-align: center;
   font-weight: 500;
+}
+
+/* Estilo dos Alertas Flutuantes */
+.alerta-sucesso, .alerta-erro {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 25px;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+
+.alerta-sucesso { background-color: #28a745; }
+.alerta-erro { background-color: #dc3545; }
+
+/* Animação Fade (Entrada e Saída) */
+.fade-enter-active, .fade-leave-active {
+  transition: all 0.5s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
 }
 
 .sucesso { color: #28a745; }
